@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: thesis-track
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 31MB
+  jackson:
+    deserialization:
+      fail-on-numbers-for-enums: true
+
+storage:
+  endpoint: ${MINIO_ENDPOINT}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket: ${MINIO_BUCKET}

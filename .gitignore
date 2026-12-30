@@ -42,3 +42,10 @@ test-results/
 *.log
 uploads/*
 !uploads/.gitkeep
+
+# Skills installed locally with Skills CLI or UI/UX Pro Max
+.agents/skills/*
+!.agents/skills/document-annotation/
+!.agents/skills/file-storage-management/
+!.agents/skills/thesis-business-rules/
+__pycache__/
