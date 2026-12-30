@@ -4,11 +4,13 @@ export interface User {
   email: string
   role: 'STUDENT' | 'LECTURER'
 }
+export const MAX_STUDENTS = 4
+
 export interface Topic {
   id: number
   name: string
   planFile: { originalName: string; sizeBytes: number; createdAt: string } | null
-  student: User
+  students: User[]
   lecturer: User
   progress: number
   tasks: Task[]

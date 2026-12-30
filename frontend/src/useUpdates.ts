@@ -20,11 +20,11 @@ export function useUpdates(user:User, topics?:Topic[]) {
         const prior = tasks.get(task.id)?.status
         if (prior === task.status) continue
         const message = user.role === 'LECTURER'
-          ? task.status === 'PENDING' && topic.student.fullName + ' vừa gửi duyệt'
+          ? task.status === 'PENDING' && 'Có công việc mới chờ duyệt'
           : prior === 'PENDING' && (task.status === 'COMPLETED' ? 'Giảng viên đã phê duyệt' : 'Giảng viên yêu cầu chỉnh sửa')
         if (message) {
           toast(message, {
-            description:task.name,
+            description:user.role === 'LECTURER' ? topic.name + ' · ' + task.name : task.name,
             action:{label:'Xem', onClick:() => navigate('/topics/'+topic.id+'/tasks/'+task.id)}
           })
         }

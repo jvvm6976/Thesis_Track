@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,8 +48,8 @@ class DemoData implements ApplicationRunner {
         User student = user("Nguyễn Minh Anh", "sv", User.Role.STUDENT);
         User second = user("Trần Gia Huy", "sv2", User.Role.STUDENT);
         User lecturer = user("Nguyễn Hoàng Nam", "gv", User.Role.LECTURER);
-        Topic topic = topics.save(new Topic("Xây dựng hệ thống gợi ý học phần dựa trên học máy", student, lecturer));
-        topics.save(new Topic("Phân tích chất lượng không khí đô thị từ dữ liệu cảm biến", second, lecturer));
+        Topic topic = topics.save(new Topic("Xây dựng hệ thống gợi ý học phần dựa trên học máy", List.of(student), lecturer));
+        topics.save(new Topic("Phân tích chất lượng không khí đô thị từ dữ liệu cảm biến", List.of(second), lecturer));
 
         var plan = new ArrayList<Task>();
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));

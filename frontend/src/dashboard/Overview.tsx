@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
-import { BookOpenText, CircleCheck, CircleDashed, Clock3, GraduationCap, Presentation } from 'lucide-react'
-import type { Task, Topic } from '../types'
+import { BookOpenText, CircleCheck, CircleDashed, Clock3, GraduationCap, Presentation, UserPlus } from 'lucide-react'
+import { MAX_STUDENTS, type Task, type Topic } from '../types'
+import TeamDialog from './TeamDialog'
 
 export const statuses = {
   IN_PROGRESS: { label: 'Đang làm', icon: CircleDashed },
@@ -83,21 +84,36 @@ function ProgressRing({ value }: { value: number }) {
 
 interface OverviewProps {
   topic: Topic
+  canAdd: boolean
   filter: Filter
   onFilter: (filter: Filter) => void
 }
 
-export default function Overview({ topic, filter, onFilter }: OverviewProps) {
+export default function Overview({ topic, filter, onFilter, canAdd }: OverviewProps) {
+  const [adding, setAdding] = useState(false)
+  const full = topic.students.length >= MAX_STUDENTS
   return (
     <div className="tt-overview">
-      <section className="tt-card tt-topic">
+      <section className="tt-card tt-topic tt-group-overview">
         <PaperPlane />
         <div className="tt-caption"><BookOpenText size={18} />Đề tài khóa luận</div>
         <h1>{topic.name}</h1>
         <div className="tt-people">
-          <div>
+          <div className="tt-members">
             <GraduationCap size={20} />
-            <span>Sinh viên<strong>{topic.student.fullName}</strong></span>
+            <div>
+              Sinh viên ({topic.students.length}/{MAX_STUDENTS})
+              <ul>
+                {topic.students.map(member => (
+                  <li key={member.id}><strong title={member.email}>{member.fullName}</strong></li>
+                ))}
+              </ul>
+              {canAdd && !full && (
+                <button className="tt-team-add" aria-haspopup="dialog" onClick={() => setAdding(true)}>
+                  <UserPlus size={15} /> Thêm sinh viên
+                </button>
+              )}
+            </div>
           </div>
           <div>
             <Presentation size={19} />
@@ -105,6 +121,7 @@ export default function Overview({ topic, filter, onFilter }: OverviewProps) {
           </div>
         </div>
       </section>
+      {adding && canAdd && <TeamDialog mode="add" topic={topic} onClose={() => setAdding(false)} />}
       <section className="tt-card tt-summary">
         <h2>Tiến độ khóa luận</h2>
         <div className="tt-stats">

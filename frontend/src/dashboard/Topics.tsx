@@ -1,25 +1,26 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, MotionConfig } from 'motion/react'
-import { BookOpenText, ChevronRight, Clock3, FolderSearch, Search, X } from 'lucide-react'
-import type { Topic, User } from '../types'
+import { BookOpenText, ChevronRight, Clock3, FolderSearch, Plus, Search, UserPlus, UsersRound, X } from 'lucide-react'
+import { MAX_STUDENTS, type Topic, type User } from '../types'
 import { PaperPlane, percent } from './Overview'
+import TeamDialog, { normalizeSearch } from './TeamDialog'
 import './dashboard.css'
-
-function normalize(value: string) {
-  return value.trim().toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '').replaceAll('đ', 'd')
-}
 
 export default function Topics({ topics, user }: { topics: Topic[], user: User }) {
   const [search, setSearch] = useState('')
   const [pendingOnly, setPendingOnly] = useState(false)
-  const query = normalize(search)
+  const [dialog, setDialog] = useState<'account' | 'topic' | number | null>(null)
+  const selected = typeof dialog === 'number' ? topics.find(topic => topic.id === dialog) : undefined
+  const query = normalizeSearch(search)
   const entries = topics.map(topic => ({
     topic, pending: topic.tasks.filter(task => task.status === 'PENDING').length,
   }))
   const pendingTotal = entries.reduce((sum, { pending }) => sum + pending, 0)
   const results = entries.filter(({ topic, pending }) =>
-    (!pendingOnly || pending > 0) && normalize(topic.name + ' ' + topic.student.fullName).includes(query))
+    (!pendingOnly || pending > 0) && (!query || normalizeSearch(topic.name).includes(query) ||
+      topic.students.some(member => normalizeSearch(member.fullName + ' ' + member.email).includes(query))))
+  const clearFilters = () => { setSearch(''); setPendingOnly(false) }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -29,6 +30,15 @@ export default function Topics({ topics, user }: { topics: Topic[], user: User }
           <div className="tt-caption"><BookOpenText size={18} />Giảng viên hướng dẫn</div>
           <h1>Đề tài phụ trách</h1>
           <p>{user.fullName} · {topics.length} đề tài · {pendingTotal} công việc chờ duyệt</p>
+          <div className="tt-create-actions">
+            <button type="button" className="tt-button" data-kind="primary" aria-haspopup="dialog"
+              onClick={() => setDialog('topic')}>
+              <Plus size={18}/>Tạo đề tài
+            </button>
+            <button type="button" className="tt-button" aria-haspopup="dialog" onClick={() => setDialog('account')}>
+              <UserPlus size={17}/>Tạo tài khoản sinh viên
+            </button>
+          </div>
         </section>
         <section className="tt-card tt-plan">
           <div className="tt-toolbar">
@@ -47,15 +57,17 @@ export default function Topics({ topics, user }: { topics: Topic[], user: User }
           </div>
           <div className="tt-projects">
             {results.map(({ topic, pending }, order) => (
-              <motion.div key={topic.id} layout="position" initial={{ opacity: 0, y: 7 }}
+              <motion.div key={topic.id} className="tt-project-row" layout="position" initial={{ opacity: 0, y: 7 }}
                 animate={{ opacity: 1, y: 0, transition: { duration: .24, delay: Math.min(order, 5) * .035 } }}>
                 <Link to={`/topics/${topic.id}`} className="tt-project">
                   <span className="tt-initials" aria-hidden="true">
-                    {topic.student.fullName.trim().split(/\s+/).slice(-2).map(word => word[0]).join('')}
+                    {topic.students.length === 1
+                      ? topic.students[0].fullName.trim().split(/\s+/).slice(-2).map(word => word[0]).join('')
+                      : <UsersRound size={21}/>}
                   </span>
                   <div className="tt-project-name">
                     <h3>{topic.name}</h3>
-                    <p>{topic.student.fullName}</p>
+                    <p>{topic.students.map(member => member.fullName).join(' · ')}</p>
                   </div>
                   <div className="tt-project-progress">
                     <span>Tiến độ<strong>{percent(topic.progress)}</strong></span>
@@ -69,6 +81,15 @@ export default function Topics({ topics, user }: { topics: Topic[], user: User }
                   </span>
                   <ChevronRight size={18} className="tt-arrow" />
                 </Link>
+                {topic.students.length < MAX_STUDENTS ? (
+                  <button className="tt-roster" type="button" aria-haspopup="dialog"
+                    aria-label={'Thêm sinh viên vào ' + topic.name}
+                    title="Thêm sinh viên" onClick={() => setDialog(topic.id)}>
+                    <UserPlus size={17}/>{topic.students.length}/{MAX_STUDENTS}
+                  </button>
+                ) : (
+                  <span className="tt-roster" title="Đã đủ sinh viên"><UsersRound size={17}/>{MAX_STUDENTS}/{MAX_STUDENTS}</span>
+                )}
               </motion.div>
             ))}
           </div>
@@ -77,11 +98,14 @@ export default function Topics({ topics, user }: { topics: Topic[], user: User }
               <FolderSearch size={34} />
               <h3>{topics.length ? 'Không tìm thấy đề tài phù hợp' : 'Chưa có đề tài được phân công'}</h3>
               {(search || pendingOnly) && (
-                <button onClick={() => { setPendingOnly(false); setSearch('') }}>Xem tất cả đề tài</button>
+                <button onClick={clearFilters}>Xem tất cả đề tài</button>
               )}
             </div>
           )}
         </section>
+        {(dialog === 'topic' || dialog === 'account') &&
+          <TeamDialog mode={dialog} onCreated={clearFilters} onClose={() => setDialog(null)}/>}
+        {selected && <TeamDialog mode="add" topic={selected} onClose={() => setDialog(null)}/>}
       </main>
     </MotionConfig>
   )

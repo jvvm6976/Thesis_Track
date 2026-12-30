@@ -109,7 +109,7 @@ P0: bắt buộc hoàn thành để sử dụng được. P1: bổ sung nếu c�
 
 ## 2.1. Vai trò và phạm vi truy cập
 
-Giả định MVP: mỗi SV có một đề tài, một GV hướng dẫn; một GV có thể hướng dẫn nhiều SV. Tài khoản và liên kết đề tài được tạo sẵn bằng dữ liệu seed hoặc thao tác quản lý có kiểm soát; chưa cần trang admin/đăng ký tự do.
+Giảng viên có thể tạo tài khoản sinh viên, tạo đề tài và bổ sung thành viên vào đề tài mình hướng dẫn. Mỗi đề tài có một giảng viên và từ 1 đến 4 sinh viên. Mỗi sinh viên được tham gia tối đa một đề tài trong toàn hệ thống. Bắt buộc chọn ít nhất một sinh viên chưa có đề tài khi tạo. Các thành viên có cùng quyền sinh viên và cùng tiến độ.
 
 | Nghiệp vụ | Sinh viên | Giảng viên |
 |---|---|---|
@@ -226,12 +226,13 @@ Stack thống nhất: Java Spring Boot + React TypeScript + MySQL. Tách fronten
 
 ## 6. Thiết kế dữ liệu và lưu file
 
-## 6.1. Sáu bảng nghiệp vụ chính
+## 6.1. Các bảng nghiệp vụ chính
 
 | Bảng | Trường dữ liệu chính và quan hệ |
 |---|---|
 | users | id, full_name, email (unique), password_hash, role (STUDENT/LECTURER). |
-| topics | id, name, student_id, lecturer_id → users; created_at. |
+| topics | id, name, lecturer_id → users, created_at và thông tin tệp kế hoạch tham khảo. |
+| topic_students | topic_id, student_id duy nhất toàn hệ thống, slot từ 0 đến 3. Khóa chính gồm topic_id và slot. |
 | tasks | id, topic_id, name, description, weight, deadline, status, submitted_document_id, sort_order. |
 | documents | id, task_id, original_name, object_key (unique), mime_type, size_bytes, version, uploaded_by, created_at; unique(task_id, version). |
 | comments | id, document_id, author_id, parent_id (nullable), content, selected_text, anchor_data (JSON), status, resolved_by, resolved_at, created_at. |
@@ -261,6 +262,8 @@ Khi chuyển kho: tạm ngừng upload, copy file giữ nguyên key, đối chi�
 |---|---|
 | POST /auth/login; GET /auth/me | Đăng nhập, lấy tài khoản hiện tại; đăng xuất xóa phiên phía client. |
 | GET /topics; GET /topics/{id} | Danh sách và thông tin đề tài theo quyền. |
+| POST /students, GET /students/available | Giảng viên tạo tài khoản sinh viên và xem danh sách sinh viên chưa có đề tài. |
+| POST /topics, POST /topics/{id}/students | Giảng viên tạo đề tài và bổ sung sinh viên vào đề tài mình phụ trách. |
 | GET/POST /topics/{id}/tasks | Xem và tạo kế hoạch. |
 | PATCH/DELETE /tasks/{id} | Sửa hoặc xóa công việc theo trạng thái. |
 | GET/POST /tasks/{id}/documents | Danh sách phiên bản, upload multipart. |

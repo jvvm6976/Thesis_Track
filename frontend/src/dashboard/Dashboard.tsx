@@ -39,7 +39,7 @@ function StatusFilter({ value, onChange }: { value: Filter, onChange: (next: Fil
 export default function Dashboard({ topic, user }: { topic: Topic, user: User }) {
   const [action, setAction] = useState<TaskAction | null>(null)
   const [filter, setFilter] = useState<Filter>('ALL')
-  const student = user.role === 'STUDENT' && user.id === topic.student.id
+  const student = user.role === 'STUDENT' && topic.students.some(member => member.id === user.id)
   const total = topic.tasks.reduce((sum, task) => sum + Math.round(task.weight * 100), 0) / 100
   const allTasks = [...topic.tasks].sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
   const tasks = allTasks.map((task, index) => ({ task, index }))
@@ -48,7 +48,8 @@ export default function Dashboard({ topic, user }: { topic: Topic, user: User })
   return (
     <MotionConfig reducedMotion="user">
       <main className="tt-dashboard">
-        <Overview topic={topic} filter={filter} onFilter={setFilter} />
+        <Overview topic={topic} filter={filter} onFilter={setFilter}
+          canAdd={user.role === 'LECTURER' && user.id === topic.lecturer.id} />
         <section className="tt-card tt-plan">
           <div className="tt-toolbar">
             <div className="tt-plan-title">

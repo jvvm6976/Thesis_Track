@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 class WorkflowTest {
     private final User student = user(1L, User.Role.STUDENT);
     private final User lecturer = user(2L, User.Role.LECTURER);
-    private final Topic topic = new Topic("Đề tài", student, lecturer);
+    private final Topic topic = new Topic("Đề tài", List.of(student), lecturer);
 
     private User user(Long id, User.Role role) {
         var user = new User("Tên", "a@example.test", "", role);

@@ -38,6 +38,18 @@ Get-Content .env | Select-String '^DEMO_PASSWORD='
 
 Ứng dụng tạo dữ liệu mẫu khi bảng người dùng trống. Đổi `DEMO_PASSWORD` sau lần khởi chạy đầu không cập nhật mật khẩu trong DB. Giữ lại file `.env` khi dùng lại volume cũ. Phiên JWT kéo dài 12 giờ, lưu riêng trong từng tab. Mở hai tab mới để thử hai vai trò. Đăng xuất qua tên người dùng ở góc phải.
 
+### Tạo tài khoản và phân công sinh viên
+
+Đăng nhập bằng tài khoản giảng viên và mở **Đề tài phụ trách**.
+
+1. Chọn **Tạo tài khoản sinh viên**, nhập họ tên, email chưa được sử dụng và mật khẩu từ 8 ký tự, tối đa 72 byte UTF-8. Sinh viên có thể đăng nhập ngay và sẽ thấy thông báo chờ phân công nếu chưa có đề tài.
+2. Chọn **Tạo đề tài**, nhập tên và chọn **1–4 sinh viên**. Tìm theo tên hoặc email. Chỉ sinh viên chưa tham gia đề tài nào trong hệ thống xuất hiện ở đây. Nếu danh sách trống, có thể tạo tài khoản ngay trong biểu mẫu. Hệ thống giữ bản nháp và chọn sẵn sinh viên vừa tạo.
+3. Để bổ sung thành viên, nhấn biểu tượng thêm người cạnh số lượng trên dòng đề tài hoặc mở đề tài rồi nhấn **Thêm sinh viên**. Khi đủ 4 người, nút thêm sẽ ẩn.
+
+Giảng viên tạo đề tài là người phụ trách và là người duy nhất được bổ sung thành viên. Các sinh viên trong nhóm có cùng quyền đối với kế hoạch, tài liệu, thảo luận và việc gửi duyệt. Thành viên mới xem được cả tài liệu và nhận xét trước đó. Một sinh viên chỉ tham gia tối đa một đề tài. Tạo tài khoản là thao tác riêng, tài khoản vẫn tồn tại nếu sau đó hủy biểu mẫu đề tài.
+
+Khi nâng cấp từ phiên bản cũ, dùng `docker compose up -d --build --wait` với các volume hiện có. Flyway V3 chuyển sinh viên cũ thành thành viên đầu tiên của nhóm. Tải lại các tab đã mở để sử dụng giao diện mới.
+
 ### Thử luồng đánh giá
 
 1. Đăng nhập bằng tài khoản giảng viên, chọn đề tài của Nguyễn Minh Anh và mở **Thu thập và xử lý dữ liệu**. Bôi chọn văn bản trên bản Word có sẵn, nhấn **Nhận xét**, nhập nội dung và gửi.
@@ -77,4 +89,4 @@ Nếu cổng bận, đổi `WEB_PORT`, `API_PORT` hoặc `MINIO_CONSOLE_PORT` tr
 
 ### Giới hạn MVP
 
-DOCX có thể khác Word ở phông chữ, bảng và bố cục phức tạp. PDF cần lớp văn bản để bôi chọn, mỗi lần chọn nằm trong một trang. Có thể nhận xét chung cả khi không chọn được văn bản. Chú thích thuộc riêng từng phiên bản, không sửa file gốc. Tài khoản được cấp sẵn. Cấu hình dùng thử dành cho máy cá nhân.
+DOCX có thể khác Word ở phông chữ, bảng và bố cục phức tạp. PDF cần lớp văn bản để bôi chọn, mỗi lần chọn nằm trong một trang. Có thể nhận xét chung cả khi không chọn được văn bản. Chú thích thuộc riêng từng phiên bản, không sửa file gốc. Tài khoản giảng viên được cấp sẵn. Cấu hình dùng thử dành cho máy cá nhân.

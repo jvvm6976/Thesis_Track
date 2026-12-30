@@ -30,10 +30,11 @@ public final class Views {
         }
     }
 
-    public record TopicView(Long id, String name, UserView student, UserView lecturer,
+    public record TopicView(Long id, String name, List<UserView> students, UserView lecturer,
                             BigDecimal progress, List<TaskView> tasks, PlanFileView planFile) {
         public TopicView(Topic topic, List<Task> plan) {
-            this(topic.id(), topic.name(), new UserView(topic.student()), new UserView(topic.lecturer()),
+            this(topic.id(), topic.name(), topic.students().stream().map(UserView::new).toList(),
+                new UserView(topic.lecturer()),
                 plan.stream().filter(t -> t.status() == Task.Status.COMPLETED)
                     .map(Task::weight).reduce(BigDecimal.ZERO, BigDecimal::add),
                 plan.stream().map(TaskView::new).toList(), PlanFileView.of(topic.planFile()));

@@ -31,7 +31,7 @@ public class PlanService {
     }
 
     public List<TopicView> list(Long actor) {
-        List<Topic> visible = topics.findByStudentIdOrLecturerIdOrderById(actor, actor);
+        List<Topic> visible = topics.visibleTo(actor);
         var ids = visible.stream().map(Topic::id).toList();
         Map<Long, List<Task>> plans = tasks.findByTopicIdInOrderBySortOrder(ids).stream()
             .collect(Collectors.groupingBy(Task::topicId));
