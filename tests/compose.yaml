@@ -1,0 +1,9 @@
+# Keep test ports independent of the main stack. Requires Compose 2.24.4+ for !override.
+services:
+  frontend:
+    ports: !override
+      - "127.0.0.1:15173:80"
+  backend:
+    ports: !override []
+  minio:
+    ports: !override []

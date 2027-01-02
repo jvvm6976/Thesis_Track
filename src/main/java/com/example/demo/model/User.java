@@ -1,87 +1,29 @@
 package com.example.demo.model;
 
-import lombok.*;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-
 import jakarta.persistence.*;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 
 @Entity
 @Table(name = "users")
-@Data
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Builder
-public class User extends BaseEntity implements UserDetails {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
-
-    @Column(name = "fullname", length = 100)
+public class User extends EntityId {
+    public enum Role { STUDENT, LECTURER }
     private String fullName;
-
-    @Column(name = "phone_number", length = 10, nullable = false)
-    private String phoneNumber;
-
-    @Column(name = "address", length = 200)
-    private String address;
-
-    @Column(name = "password", length = 100, nullable = false)
-    private String password;
-
-    @Column(name = "is_active")
-    private boolean isActive;
-
-    @Column(name = "date_of_birth")
-    private Date dateOfBirth;
-
-    @Column(name = "facebook_account_id")
-    private int facebookAccountId;
-
-    @Column(name = "google_account_id")
-    private int googleAccountId;
-
-    @ManyToOne
-    @JoinColumn(name = "role_id")
+    private String email;
+    private String passwordHash;
+    @Enumerated(EnumType.STRING)
     private Role role;
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        List<SimpleGrantedAuthority> authorityList = new ArrayList<>();
-        authorityList.add(new SimpleGrantedAuthority(this.getRole().getName().toUpperCase()));
-        return authorityList;
+    protected User() {}
+
+    public User(String fullName, String email, String passwordHash, Role role) {
+        this.fullName = fullName;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = role;
     }
 
-    @Override
-    public String getUsername() {
-        return phoneNumber;
-    }
+    public String fullName() { return fullName; }
+    public String email() { return email; }
+    public String passwordHash() { return passwordHash; }
+    public Role role() { return role; }
 
-    @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    }
-
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
 }

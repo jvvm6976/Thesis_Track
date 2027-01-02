@@ -1,8 +1,6 @@
 HELP.md
-target/
+/target/
 !.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
 
 ### Local configuration and tools ###
 .env
@@ -47,9 +45,30 @@ __pycache__/
 /dist/
 /nbdist/
 /.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+/build/
 
 ### VS Code ###
 .vscode/
+
+# Local credentials. Commit configuration templates such as .env.example.
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+.env.test
+
+node_modules/
+/frontend/dist/
+playwright-report/
+test-results/
+*.log
+uploads/*
+!uploads/.gitkeep
+
+# Skills installed locally with Skills CLI or UI/UX Pro Max
+.agents/skills/*
+!.agents/skills/document-annotation/
+!.agents/skills/file-storage-management/
+!.agents/skills/thesis-business-rules/
+__pycache__/
